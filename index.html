@@ -1,12 +1,834 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <title>Mi primera página</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alegra · Analista IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#00B19D;
+  --teal-dark:#00796B;
+  --teal-light:#E6F7F5;
+  --ink:#1A2B32;
+  --slate:#5A6B72;
+  --line:#E2E8EA;
+  --bg:#F7F9FA;
+  --white:#FFFFFF;
+  --green:#16A34A;
+  --green-bg:#F0FDF4;
+  --amber:#D97706;
+  --amber-bg:#FFFBEB;
+  --red:#DC2626;
+  --red-bg:#FEF2F2;
+  --purple:#7C3AED;
+  --purple-bg:#F5F3FF;
+  --r:10px;
+  --shadow:0 1px 3px rgba(26,43,50,.08), 0 1px 2px rgba(26,43,50,.04);
+  --shadow-lg:0 4px 16px rgba(26,43,50,.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Inter',-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink);
+  font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- LAYOUT ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:230px;background:var(--white);border-right:1px solid var(--line);
+  padding:20px 0;flex-shrink:0;
+}
+.logo{
+  display:flex;align-items:center;gap:9px;padding:0 20px 22px;
+  font-weight:700;font-size:17px;color:var(--ink);
+}
+.logo-mark{
+  width:26px;height:26px;border-radius:7px;
+  background:linear-gradient(135deg,var(--teal),var(--teal-dark));
+  display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;
+}
+.nav-section{padding:0 12px}
+.nav-label{
+  font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;
+  color:var(--slate);font-weight:600;padding:14px 8px 6px;
+}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 8px;border-radius:8px;color:var(--slate);
+  font-size:13.5px;font-weight:500;text-align:left;
+  transition:background .15s,color .15s;
+}
+.nav-item:hover{background:var(--bg)}
+.nav-item.active{background:var(--teal-light);color:var(--teal-dark);font-weight:600}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.nav-badge{
+  margin-left:auto;background:var(--purple);color:#fff;
+  font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:20px;
+  letter-spacing:.02em;
+}
+
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{
+  height:58px;background:var(--white);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;padding:0 26px;gap:14px;flex-shrink:0;
+}
+.crumb{font-size:13px;color:var(--slate)}
+.crumb strong{color:var(--ink);font-weight:600}
+.avatar{
+  margin-left:auto;width:32px;height:32px;border-radius:50%;
+  background:var(--teal-light);color:var(--teal-dark);
+  display:grid;place-items:center;font-weight:600;font-size:13px;
+}
+.content{padding:26px;flex:1;overflow-y:auto}
+
+/* ---------- STEPS NAV ---------- */
+.steps{
+  display:flex;gap:6px;background:var(--white);padding:5px;
+  border-radius:var(--r);border:1px solid var(--line);
+  margin-bottom:22px;width:fit-content;
+}
+.step{
+  padding:8px 16px;border-radius:7px;font-size:13px;font-weight:600;
+  color:var(--slate);display:flex;align-items:center;gap:8px;
+  transition:background .15s,color .15s;
+}
+.step:hover:not(.active){background:var(--bg)}
+.step.active{background:var(--teal);color:#fff}
+.step-num{
+  width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+  font-size:11px;font-weight:700;background:var(--line);color:var(--slate);
+}
+.step.active .step-num{background:rgba(255,255,255,.25);color:#fff}
+.step.done .step-num{background:var(--green);color:#fff}
+
+/* ---------- CARDS ---------- */
+.card{
+  background:var(--white);border:1px solid var(--line);
+  border-radius:var(--r);box-shadow:var(--shadow);
+}
+.card-head{padding:18px 20px;border-bottom:1px solid var(--line)}
+.card-title{font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:9px}
+.card-sub{font-size:12.5px;color:var(--slate);margin-top:3px}
+.card-body{padding:20px}
+
+.page-title{font-size:22px;font-weight:700;margin-bottom:5px}
+.page-sub{font-size:13.5px;color:var(--slate);margin-bottom:22px;max-width:720px}
+
+/* ---------- VIEW 1: CONFIG ---------- */
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:20px;align-items:start}
+
+.agent-hero{
+  background:linear-gradient(135deg,#00B19D 0%,#00796B 100%);
+  color:#fff;border-radius:var(--r);padding:22px;margin-bottom:20px;
+}
+.agent-hero h2{font-size:17px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:9px}
+.agent-hero p{font-size:13px;opacity:.92;line-height:1.6}
+
+.threshold-display{
+  text-align:center;padding:22px 0 12px;
+}
+.threshold-val{
+  font-size:52px;font-weight:700;color:var(--teal-dark);
+  line-height:1;font-variant-numeric:tabular-nums;
+}
+.threshold-cap{font-size:12.5px;color:var(--slate);margin-top:7px}
+
+input[type=range]{
+  -webkit-appearance:none;width:100%;height:7px;border-radius:5px;
+  background:linear-gradient(90deg,var(--red) 0%,var(--amber) 45%,var(--green) 100%);
+  outline:none;margin:18px 0 10px;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:24px;height:24px;border-radius:50%;
+  background:#fff;border:3px solid var(--teal-dark);cursor:grab;
+  box-shadow:0 2px 6px rgba(0,0,0,.18);transition:transform .12s;
+}
+input[type=range]::-webkit-slider-thumb:active{cursor:grabbing;transform:scale(1.12)}
+.range-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--slate)}
+
+.impact-box{
+  background:var(--bg);border-radius:8px;padding:14px;margin-top:18px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+.impact-item{text-align:center}
+.impact-num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.impact-lbl{font-size:11px;color:var(--slate);margin-top:2px}
+
+.date-row{display:flex;gap:10px;margin-top:16px}
+.field{flex:1}
+.field label{
+  display:block;font-size:11.5px;font-weight:600;color:var(--slate);
+  margin-bottom:5px;
+}
+.field input{
+  width:100%;padding:8px 10px;border:1px solid var(--line);
+  border-radius:7px;font-size:13px;font-family:inherit;color:var(--ink);
+}
+.field input:focus{border-color:var(--teal)}
+
+.how-list{display:flex;flex-direction:column;gap:14px}
+.how-item{display:flex;gap:12px}
+.how-num{
+  width:24px;height:24px;border-radius:50%;background:var(--teal-light);
+  color:var(--teal-dark);display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.how-txt{font-size:12.5px;color:var(--slate);line-height:1.55}
+.how-txt b{color:var(--ink);font-weight:600}
+
+.notice{
+  display:flex;gap:10px;padding:13px;border-radius:8px;
+  background:var(--amber-bg);border:1px solid #FDE68A;margin-top:16px;
+}
+.notice svg{width:17px;height:17px;color:var(--amber);flex-shrink:0;margin-top:1px}
+.notice p{font-size:12px;color:#78350F;line-height:1.55}
+
+/* ---------- VIEW 2: RECONCILIATION ---------- */
+.summary-bar{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1px;
+  background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;margin-bottom:20px;
+}
+.sum-cell{background:var(--white);padding:15px 18px}
+.sum-lbl{font-size:11px;color:var(--slate);margin-bottom:4px}
+.sum-val{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.sum-val.ok{color:var(--green)}
+.sum-val.warn{color:var(--amber)}
+
+.txn{
+  display:grid;grid-template-columns:1fr 42px 1fr;
+  border-bottom:1px solid var(--line);align-items:center;
+  transition:background .2s;
+}
+.txn:last-child{border-bottom:none}
+.txn.auto{background:var(--green-bg)}
+.txn.pending{background:var(--white)}
+.txn.reverted{background:var(--red-bg)}
+
+.txn-side{padding:14px 18px;min-width:0}
+.txn-side.right{border-left:1px solid var(--line)}
+.txn-desc{font-size:13px;font-weight:600;margin-bottom:2px}
+.txn-meta{font-size:11.5px;color:var(--slate);display:flex;gap:9px;flex-wrap:wrap}
+.txn-amt{font-weight:600;font-variant-numeric:tabular-nums}
+.txn-amt.in{color:var(--green)}
+.txn-amt.out{color:var(--red)}
+.txn-empty{color:var(--slate);font-size:12.5px;font-style:italic}
+
+.txn-mid{display:grid;place-items:center;padding:8px 0}
+.dot{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  border:2px solid var(--line);background:var(--white);
+}
+.dot.done{border-color:var(--green);background:var(--green)}
+.dot.done svg{color:#fff;width:15px;height:15px}
+.dot.wait{border-color:var(--amber);border-style:dashed}
+.dot.wait svg{color:var(--amber);width:14px;height:14px}
+
+.score-row{
+  grid-column:1/-1;padding:0 18px 13px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.score-pill{
+  display:flex;align-items:center;gap:7px;
+  padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;
+}
+.score-pill.hi{background:var(--green-bg);color:#166534;border:1px solid #BBF7D0}
+.score-pill.mid{background:var(--amber-bg);color:#92400E;border:1px solid #FDE68A}
+.score-pill.lo{background:var(--red-bg);color:#991B1B;border:1px solid #FECACA}
+.score-pill.none{background:var(--bg);color:var(--slate);border:1px solid var(--line)}
+.score-num{font-variant-numeric:tabular-nums;font-weight:700}
+.score-why{font-size:11.5px;color:var(--slate);flex:1;min-width:200px}
+.score-why b{color:var(--ink);font-weight:600}
+
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:700;
+  letter-spacing:.02em;text-transform:uppercase;
+}
+.badge.agent{background:var(--purple-bg);color:var(--purple);border:1px solid #DDD6FE}
+.badge.manual{background:var(--bg);color:var(--slate);border:1px solid var(--line)}
+.badge.rev{background:var(--red-bg);color:var(--red);border:1px solid #FECACA}
+
+.btn{
+  padding:6px 13px;border-radius:7px;font-size:12.5px;font-weight:600;
+  transition:all .15s;
+}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-ghost{background:var(--white);color:var(--ink);border:1px solid var(--line)}
+.btn-ghost:hover{background:var(--bg);border-color:var(--slate)}
+.btn-danger{background:var(--white);color:var(--red);border:1px solid #FECACA}
+.btn-danger:hover{background:var(--red-bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-lg{padding:10px 20px;font-size:13.5px}
+
+.empty-learn{
+  padding:36px 20px;text-align:center;
+}
+.empty-learn svg{width:40px;height:40px;color:var(--slate);opacity:.4;margin-bottom:12px}
+.empty-learn h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.empty-learn p{font-size:13px;color:var(--slate);max-width:440px;margin:0 auto 16px;line-height:1.6}
+
+.pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+
+.flash{animation:flash .7s ease}
+@keyframes flash{0%{background:#FEF9C3}100%{}}
+
+/* ---------- VIEW 3: SUMMARY ---------- */
+.split-viz{
+  display:flex;height:38px;border-radius:9px;overflow:hidden;
+  margin:6px 0 14px;border:1px solid var(--line);
+}
+.split-seg{
+  display:grid;place-items:center;font-size:12.5px;font-weight:700;color:#fff;
+  transition:width .5s cubic-bezier(.4,0,.2,1);white-space:nowrap;
+}
+.split-seg.agent{background:var(--purple)}
+.split-seg.human{background:var(--slate)}
+
+.legend{display:flex;gap:18px;font-size:12px;color:var(--slate)}
+.legend-item{display:flex;align-items:center;gap:6px}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.metric{
+  background:var(--bg);border-radius:8px;padding:14px;text-align:center;
+}
+.metric-val{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.metric-lbl{font-size:11px;color:var(--slate);margin-top:3px}
+
+.log-item{
+  display:flex;align-items:center;gap:12px;padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.log-item:last-child{border-bottom:none}
+.log-icon{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
+}
+.log-icon.agent{background:var(--purple-bg);color:var(--purple)}
+.log-icon.human{background:var(--bg);color:var(--slate)}
+.log-icon svg{width:15px;height:15px}
+.log-body{flex:1;min-width:0}
+.log-title{font-size:13px;font-weight:600}
+.log-meta{font-size:11.5px;color:var(--slate);margin-top:1px}
+.log-amt{font-weight:600;font-variant-numeric:tabular-nums;font-size:13px}
+
+/* ---------- OTHER USE CASE ---------- */
+.uc-card{
+  border:1px dashed var(--line);border-radius:var(--r);padding:18px;
+  background:var(--white);
+}
+.uc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.uc-icon{
+  width:32px;height:32px;border-radius:8px;background:var(--purple-bg);
+  color:var(--purple);display:grid;place-items:center;
+}
+.uc-icon svg{width:17px;height:17px}
+.uc-title{font-size:14px;font-weight:600}
+.uc-txt{font-size:12.5px;color:var(--slate);line-height:1.6}
+
+.hide{display:none}
+</style>
 </head>
 <body>
-  <h1>Mi primera página</h1>
-  <p>Esta es una página web de práctica que creé mientras aprendía a usar HTML y Git.</p>
-  <p><a href="alegra-analista-ia-prototipo.html">Ver prototipo: Alegra Analista IA</a></p>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">a</div>
+      alegra
+    </div>
+    <div class="nav-section">
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Inicio
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/></svg>
+        Ingresos
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Gastos
+      </button>
+      <div class="nav-label">Bancos</div>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V10l7-6 7 6v11"/></svg>
+        Bancos y cajas
+      </button>
+      <button class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+        Conciliaciones
+        <span class="nav-badge">IA</span>
+      </button>
+      <div class="nav-label">Más</div>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Nómina
+      </button>
+      <button class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M8 12h8"/></svg>
+        Reportes
+      </button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">Bancos › <strong>Conciliaciones bancarias</strong></div>
+      <div class="avatar">A</div>
+    </header>
+
+    <div class="content">
+      <!-- STEPS -->
+      <nav class="steps" role="tablist">
+        <button class="step active" id="tab-1" onclick="go(1)" role="tab">
+          <span class="step-num">1</span> Configurar agente
+        </button>
+        <button class="step" id="tab-2" onclick="go(2)" role="tab">
+          <span class="step-num">2</span> Conciliación
+        </button>
+        <button class="step" id="tab-3" onclick="go(3)" role="tab">
+          <span class="step-num">3</span> Resumen y control
+        </button>
+      </nav>
+
+      <!-- ============ VIEW 1 ============ -->
+      <section id="v1">
+        <div class="agent-hero">
+          <h2>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px"><path d="M12 2a5 5 0 015 5v3a5 5 0 01-10 0V7a5 5 0 015-5z"/><path d="M5 12v1a7 7 0 0014 0v-1M12 20v2"/></svg>
+            Tu analista automático
+          </h2>
+          <p>Aprende de las decisiones que tomas manualmente y empieza a tomarlas por ti. Tú defines hasta dónde puede llegar solo: por encima de tu umbral de confianza actúa sin preguntar; por debajo, te lo deja para que decidas. Todo lo que haga es reversible.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Nivel de independencia</div>
+              <div class="card-sub">Define a partir de qué confianza el agente puede actuar solo</div>
+            </div>
+            <div class="card-body">
+              <div class="threshold-display">
+                <div class="threshold-val" id="thVal">0.70</div>
+                <div class="threshold-cap" id="thCap">Equilibrado — el agente actúa cuando está bastante seguro</div>
+              </div>
+              <input type="range" id="thSlider" min="0.5" max="0.95" step="0.05" value="0.7"
+                     aria-label="Umbral de confianza del agente" oninput="setTh(this.value)">
+              <div class="range-labels">
+                <span>0.50 · Más autónomo</span>
+                <span>0.95 · Más conservador</span>
+              </div>
+
+              <div class="impact-box">
+                <div class="impact-item">
+                  <div class="impact-num" style="color:var(--purple)" id="prevAgent">—</div>
+                  <div class="impact-lbl">las gestiona el agente</div>
+                </div>
+                <div class="impact-item">
+                  <div class="impact-num" style="color:var(--amber)" id="prevYou">—</div>
+                  <div class="impact-lbl">quedan para ti</div>
+                </div>
+              </div>
+
+              <div class="date-row">
+                <div class="field">
+                  <label for="dFrom">Aplicar desde</label>
+                  <input type="date" id="dFrom" value="2026-07-01">
+                </div>
+                <div class="field">
+                  <label for="dTo">Aplicar hasta</label>
+                  <input type="date" id="dTo" value="2026-12-31">
+                </div>
+              </div>
+              <div class="notice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <p>El umbral solo aplica al rango de fechas que elijas. Lo que ya conciliaste en periodos anteriores no se toca.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Cómo aprende</div>
+            </div>
+            <div class="card-body">
+              <div class="how-list">
+                <div class="how-item">
+                  <div class="how-num">1</div>
+                  <div class="how-txt"><b>Tú concilias primero.</b> El agente no puede sugerir nada hasta que vea cómo decides. Sin ejemplos tuyos, no hay confianza que calcular.</div>
+                </div>
+                <div class="how-item">
+                  <div class="how-num">2</div>
+                  <div class="how-txt"><b>Detecta el patrón.</b> Aprende de los criterios que usaste: montos, fechas cercanas, referencias parecidas, el proveedor detrás de la descripción.</div>
+                </div>
+                <div class="how-item">
+                  <div class="how-num">3</div>
+                  <div class="how-txt"><b>Puntúa lo que queda.</b> A cada partida pendiente le asigna una confianza de 0 a 1, y te dice en qué se basó.</div>
+                </div>
+                <div class="how-item">
+                  <div class="how-num">4</div>
+                  <div class="how-txt"><b>Actúa según tu umbral.</b> Solo por encima del nivel que fijaste. Lo demás te lo deja a ti.</div>
+                </div>
+              </div>
+              <button class="btn btn-primary btn-lg" style="width:100%;margin-top:20px" onclick="go(2)">
+                Ir a la conciliación →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:20px">
+          <div class="uc-card">
+            <div class="uc-head">
+              <div class="uc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M22 6l-10 7L2 6"/></svg>
+              </div>
+              <div class="uc-title">El mismo agente, otros casos de uso</div>
+            </div>
+            <div class="uc-txt">
+              Conciliar es solo el primer caso. El mismo motor puntúa <b>a qué clientes enviarles una campaña y en qué momento</b>: tú defines la campaña, el agente calcula quién tiene mayor probabilidad de responder y la envía solo por encima de tu umbral. Mismo principio — decisiones autónomas, confianza medida, control tuyo.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 2 ============ -->
+      <section id="v2" class="hide">
+        <div class="summary-bar">
+          <div class="sum-cell">
+            <div class="sum-lbl">Saldo del extracto</div>
+            <div class="sum-val">$8.450.000</div>
+          </div>
+          <div class="sum-cell">
+            <div class="sum-lbl">Conciliado</div>
+            <div class="sum-val ok" id="sConc">$0</div>
+          </div>
+          <div class="sum-cell">
+            <div class="sum-lbl">Pendiente</div>
+            <div class="sum-val warn" id="sPend">$8.450.000</div>
+          </div>
+          <div class="sum-cell">
+            <div class="sum-lbl">Diferencia</div>
+            <div class="sum-val" id="sDiff">$8.450.000</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+            <div>
+              <div class="card-title">
+                Movimientos por conciliar
+                <span class="badge agent" id="thBadge">umbral 0.70</span>
+              </div>
+              <div class="card-sub" id="recSub">Concilia una partida manualmente para que el agente aprenda tu criterio</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-ghost" onclick="go(1)">Ajustar umbral</button>
+              <button class="btn btn-primary" id="btnSummary" onclick="go(3)" disabled>Ver resumen →</button>
+            </div>
+          </div>
+
+          <div id="learnState" class="empty-learn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2a5 5 0 015 5v3a5 5 0 01-10 0V7a5 5 0 015-5z"/><path d="M5 12v1a7 7 0 0014 0v-1"/></svg>
+            <h3>El agente todavía no sabe cómo decides</h3>
+            <p>Empieza por conciliar una partida tú mismo. Con ese ejemplo, el agente aprende tu criterio y podrá puntuar el resto.</p>
+          </div>
+
+          <div id="txnList"></div>
+        </div>
+      </section>
+
+      <!-- ============ VIEW 3 ============ -->
+      <section id="v3" class="hide">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Quién gestionó qué</div>
+              <div class="card-sub">Control del reparto entre el agente y tu equipo</div>
+            </div>
+            <div class="card-body">
+              <div class="split-viz" id="splitViz"></div>
+              <div class="legend">
+                <div class="legend-item"><span class="legend-dot" style="background:var(--purple)"></span> Agente</div>
+                <div class="legend-item"><span class="legend-dot" style="background:var(--slate)"></span> Tu equipo</div>
+              </div>
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="metric-val" style="color:var(--purple)" id="mAgentAmt">$0</div>
+                  <div class="metric-lbl">gestionado por el agente</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-val" id="mHumanAmt">$0</div>
+                  <div class="metric-lbl">gestionado manualmente</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-val" style="color:var(--teal-dark)" id="mIndep">0%</div>
+                  <div class="metric-lbl">nivel de independencia</div>
+                </div>
+              </div>
+              <div class="notice" style="background:var(--teal-light);border-color:#99E2DA">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--teal-dark)"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                <p style="color:var(--teal-dark)"><b>Independencia</b> es el porcentaje del monto total que el agente gestionó sin que tuvieras que intervenir. Es la métrica de cuánta confianza le estás dando.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Registro de decisiones</div>
+              <div class="card-sub">Todo lo que hizo el agente, reversible</div>
+            </div>
+            <div class="card-body">
+              <div id="logList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- DATA ----------
+const TX = [
+  { id:1, desc:"TRANSF PAGO 4521 CONSTRU DELNORTE SAS", amt:2850000, dir:"in", date:"2026-07-03",
+    match:"Construcciones del Norte S.A.S.", ref:"Factura FV-1307", mdate:"2026-07-02",
+    score:0.94, why:"Monto exacto y proveedor idéntico al que <b>tú conciliaste</b> el 2 de julio." },
+  { id:2, desc:"PSE 88231 FARMA*LUZ VARGAS", amt:1250000, dir:"in", date:"2026-07-05",
+    match:"Farmacia Luz Elena Vargas", ref:"Factura FV-1312", mdate:"2026-07-04",
+    score:0.88, why:"Nombre abreviado en el extracto; el monto coincide exacto con la factura." },
+  { id:3, desc:"NEQUI - M GONZALEZ SUMINIST", amt:1800000, dir:"in", date:"2026-07-08",
+    match:"Suministros M. González E Hijos", ref:"Factura FV-1318", mdate:"2026-07-06",
+    score:0.76, why:"Pago por Nequi, el nombre llega truncado. Monto y fecha cercana calzan." },
+  { id:4, desc:"ABONO 002214 TEXTILES ORIENTE", amt:1400000, dir:"in", date:"2026-07-10",
+    match:"Textiles del Oriente", ref:"Factura FV-1321 (parcial)", mdate:"2026-07-09",
+    score:0.64, why:"Abono parcial: la factura es de $2.100.000 y este pago cubre solo una parte." },
+  { id:5, desc:"CONSIGNACION SIN REFERENCIA", amt:750000, dir:"in", date:"2026-07-12",
+    match:"Distribuidora El Faro", ref:"Factura FV-1325", mdate:"2026-07-11",
+    score:0.42, why:"Sin referencia en el extracto. Solo coincide el monto — podría ser otro cliente." },
+  { id:6, desc:"RETIRO CAJERO SUC CENTRO", amt:400000, dir:"out", date:"2026-07-14",
+    match:null, ref:null, mdate:null,
+    score:0.18, why:"No hay ningún registro en Alegra que corresponda a este retiro." },
+];
+
+let th = 0.70;
+let taught = false;          // ¿el usuario ya concilió manualmente?
+let state = {};              // id -> 'pending' | 'agent' | 'human' | 'reverted'
+TX.forEach(t => state[t.id] = 'pending');
+
+const fmt = n => "$" + n.toLocaleString("es-CO");
+
+// ---------- NAV ----------
+function go(n){
+  [1,2,3].forEach(i=>{
+    document.getElementById('v'+i).classList.toggle('hide', i!==n);
+    const tab = document.getElementById('tab-'+i);
+    tab.classList.toggle('active', i===n);
+  });
+  if(n===2) renderTx();
+  if(n===3) renderSummary();
+}
+
+// ---------- THRESHOLD ----------
+function setTh(v){
+  th = parseFloat(v);
+  document.getElementById('thVal').textContent = th.toFixed(2);
+  document.getElementById('thBadge').textContent = 'umbral ' + th.toFixed(2);
+
+  let cap;
+  if(th <= 0.6) cap = "Muy autónomo — el agente actúa incluso con dudas";
+  else if(th <= 0.75) cap = "Equilibrado — el agente actúa cuando está bastante seguro";
+  else if(th <= 0.85) cap = "Cauto — solo actúa cuando hay poca duda";
+  else cap = "Muy conservador — casi todo pasa por ti";
+  document.getElementById('thCap').textContent = cap;
+
+  // preview (solo si ya aprendió)
+  if(taught){
+    const a = TX.filter(t => t.score >= th && state[t.id] !== 'human' && state[t.id] !== 'reverted').length;
+    const y = TX.length - a - TX.filter(t=>state[t.id]==='human').length;
+    document.getElementById('prevAgent').textContent = a;
+    document.getElementById('prevYou').textContent = Math.max(0,y);
+  }
+  applyTh();
+  if(!document.getElementById('v2').classList.contains('hide')) renderTx();
+}
+
+// El agente re-evalúa en vivo: toma o suelta partidas según el umbral
+function applyTh(){
+  if(!taught) return;
+  TX.forEach(t=>{
+    if(state[t.id]==='human' || state[t.id]==='reverted') return;  // no toca lo tuyo
+    state[t.id] = (t.score >= th) ? 'agent' : 'pending';
+  });
+}
+
+// ---------- RENDER: RECONCILIATION ----------
+function renderTx(){
+  const list = document.getElementById('txnList');
+  const learn = document.getElementById('learnState');
+  const sub = document.getElementById('recSub');
+
+  learn.classList.toggle('hide', taught);
+  document.getElementById('btnSummary').disabled = !taught;
+
+  if(taught){
+    const nAgent = TX.filter(t=>state[t.id]==='agent').length;
+    sub.innerHTML = `El agente tomó <b>${nAgent}</b> ${nAgent===1?'decisión':'decisiones'} por su cuenta. El resto está esperando por ti.`;
+  }
+
+  list.innerHTML = TX.map(t=>{
+    const st = state[t.id];
+    const cls = st==='agent' ? 'auto' : (st==='reverted' ? 'reverted' : 'pending');
+    const hasScore = taught;
+
+    // dot
+    let dot;
+    if(st==='agent' || st==='human'){
+      dot = `<div class="dot done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div>`;
+    } else {
+      dot = `<div class="dot wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>`;
+    }
+
+    // score pill
+    let pill;
+    if(!hasScore){
+      pill = `<span class="score-pill none">Sin puntuar</span>`;
+    } else {
+      const lvl = t.score>=0.75 ? 'hi' : (t.score>=0.55 ? 'mid' : 'lo');
+      pill = `<span class="score-pill ${lvl}"><span class="score-num">${t.score.toFixed(2)}</span> confianza</span>`;
+    }
+
+    // badge + action
+    let badge='', action='';
+    if(st==='agent'){
+      badge = `<span class="badge agent">lo hizo el agente</span>`;
+      action = `<button class="btn btn-danger" onclick="revert(${t.id})">Revertir</button>`;
+    } else if(st==='human'){
+      badge = `<span class="badge manual">lo hiciste tú</span>`;
+    } else if(st==='reverted'){
+      badge = `<span class="badge rev">revertido</span>`;
+      action = `<button class="btn btn-ghost" onclick="conciliate(${t.id})">Conciliar</button>`;
+    } else {
+      action = t.match
+        ? `<button class="btn btn-ghost" onclick="conciliate(${t.id})">${taught?'Conciliar':'Conciliar manualmente'}</button>`
+        : `<button class="btn btn-ghost" disabled>Sin coincidencia</button>`;
+    }
+
+    const why = hasScore ? `<span class="score-why">${t.why}</span>` : `<span class="score-why">El agente puntuará esta partida cuando aprenda de tu primera conciliación.</span>`;
+
+    return `
+    <div class="txn ${cls}" id="tx${t.id}">
+      <div class="txn-side">
+        <div class="txn-desc">${t.desc}</div>
+        <div class="txn-meta">
+          <span class="txn-amt ${t.dir}">${t.dir==='in'?'+':'−'}${fmt(t.amt)}</span>
+          <span>${t.date}</span>
+        </div>
+      </div>
+      <div class="txn-mid">${dot}</div>
+      <div class="txn-side right">
+        ${t.match ? `
+          <div class="txn-desc">${t.match}</div>
+          <div class="txn-meta"><span>${t.ref}</span><span>${t.mdate}</span></div>
+        ` : `<div class="txn-empty">Sin registro correspondiente en Alegra</div>`}
+      </div>
+      <div class="score-row">
+        ${pill}${badge}${why}${action}
+      </div>
+    </div>`;
+  }).join('');
+
+  updateBar();
+}
+
+function conciliate(id){
+  const first = !taught;
+  state[id] = 'human';
+  if(first){
+    taught = true;
+    applyTh();       // ahora sí el agente puede actuar
+  }
+  renderTx();
+  const el = document.getElementById('tx'+id);
+  if(el) el.classList.add('flash');
+  // preview en vista 1
+  const a = TX.filter(t=>state[t.id]==='agent').length;
+  document.getElementById('prevAgent').textContent = a;
+  document.getElementById('prevYou').textContent = TX.filter(t=>state[t.id]==='pending').length;
+}
+
+function revert(id){
+  state[id] = 'reverted';
+  renderTx();
+  const el = document.getElementById('tx'+id);
+  if(el) el.classList.add('flash');
+}
+
+function updateBar(){
+  const done = TX.filter(t=>state[t.id]==='agent'||state[t.id]==='human');
+  const conc = done.reduce((s,t)=>s+t.amt,0);
+  const total = 8450000;
+  document.getElementById('sConc').textContent = fmt(conc);
+  document.getElementById('sPend').textContent = fmt(Math.max(0,total-conc));
+  document.getElementById('sDiff').textContent = fmt(Math.max(0,total-conc));
+}
+
+// ---------- RENDER: SUMMARY ----------
+function renderSummary(){
+  const agent = TX.filter(t=>state[t.id]==='agent');
+  const human = TX.filter(t=>state[t.id]==='human');
+  const aAmt = agent.reduce((s,t)=>s+t.amt,0);
+  const hAmt = human.reduce((s,t)=>s+t.amt,0);
+  const tot = aAmt+hAmt || 1;
+  const aPct = Math.round(aAmt/tot*100);
+  const hPct = 100-aPct;
+
+  document.getElementById('splitViz').innerHTML = `
+    ${aPct>0?`<div class="split-seg agent" style="width:${aPct}%">${aPct>12?aPct+'% agente':''}</div>`:''}
+    ${hPct>0?`<div class="split-seg human" style="width:${hPct}%">${hPct>12?hPct+'% tú':''}</div>`:''}
+  `;
+  document.getElementById('mAgentAmt').textContent = fmt(aAmt);
+  document.getElementById('mHumanAmt').textContent = fmt(hAmt);
+  document.getElementById('mIndep').textContent = aPct+'%';
+
+  const all = [
+    ...agent.map(t=>({...t, by:'agent'})),
+    ...human.map(t=>({...t, by:'human'})),
+    ...TX.filter(t=>state[t.id]==='reverted').map(t=>({...t, by:'reverted'})),
+  ];
+
+  document.getElementById('logList').innerHTML = all.length ? all.map(t=>`
+    <div class="log-item">
+      <div class="log-icon ${t.by==='agent'?'agent':'human'}">
+        ${t.by==='agent'
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a5 5 0 015 5v3a5 5 0 01-10 0V7a5 5 0 015-5z"/><path d="M5 12v1a7 7 0 0014 0v-1"/></svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>`}
+      </div>
+      <div class="log-body">
+        <div class="log-title">${t.match || t.desc}</div>
+        <div class="log-meta">
+          ${t.by==='agent' ? `Agente · confianza ${t.score.toFixed(2)}` : (t.by==='reverted'?'Revertido por ti':'Conciliado por ti')} · ${t.date}
+        </div>
+      </div>
+      <div class="log-amt">${fmt(t.amt)}</div>
+      ${t.by==='agent' ? `<button class="btn btn-danger" onclick="revert(${t.id});renderSummary()">Revertir</button>` : ''}
+    </div>
+  `).join('') : `<p style="color:var(--slate);font-size:13px;text-align:center;padding:24px 0">Todavía no hay decisiones registradas.</p>`;
+}
+
+// init
+setTh(0.70);
+</script>
 </body>
 </html>
